@@ -1386,6 +1386,7 @@ class _TestRunnerState extends State<_TestRunner> with WidgetsBindingObserver {
                         ),
                 ),
                 if (_timingMode == "totalOnly") ...[
+                  const SizedBox(height: 14),
                   if (showSubmitSlider)
                     _SlideSubmitControl(
                       submitting: _submitting,
@@ -1419,6 +1420,7 @@ class _TestRunnerState extends State<_TestRunner> with WidgetsBindingObserver {
                       ),
                     ),
                 ] else ...[
+                  const SizedBox(height: 14),
                   if (showSubmitSlider)
                     _SlideSubmitControl(
                       submitting: _submitting,
@@ -1474,9 +1476,11 @@ class _AttemptQuestionView extends StatelessWidget {
               question["question"]?.toString() ?? "",
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w900,
-                height: 1.25,
+                color: Color(0xFF111827),
+                fontSize: 25,
+                fontWeight: FontWeight.w800,
+                height: 1.2,
+                letterSpacing: 0,
               ),
             ),
             const SizedBox(height: 28),
@@ -1688,9 +1692,11 @@ class _SkippedQuestionsBlock extends StatelessWidget {
               Text(
                 question["question"]?.toString() ?? "",
                 style: const TextStyle(
+                  color: Color(0xFF111827),
                   fontSize: 18,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w800,
                   height: 1.25,
+                  letterSpacing: 0,
                 ),
               ),
               const SizedBox(height: 14),

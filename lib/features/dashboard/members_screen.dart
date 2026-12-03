@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/app_branding.dart';
+import '../../core/contact/contact_actions.dart';
 import '../../core/constants/academic_catalog.dart';
 import '../../core/constants/query_limits.dart';
 
@@ -270,6 +273,30 @@ class _MembersListState extends State<_MembersList> {
     ).showSnackBar(SnackBar(content: Text("Name updated to $newName")));
   }
 
+  Future<void> _callMember(String mobile, String name) async {
+    final uri = ContactActions.callUri(mobile);
+    if (uri == null || !await launchUrl(uri)) {
+      _showContactError("Could not open phone dialer for $name.");
+    }
+  }
+
+  Future<void> _whatsAppMember(String mobile, String name) async {
+    final uri = ContactActions.whatsAppUri(
+      rawNumber: mobile,
+      message: "Hello, this is ${WhiteLabelConfig.current.instituteName}.",
+    );
+    if (uri == null || !await launchUrl(uri, webOnlyWindowName: "_blank")) {
+      _showContactError("Could not open WhatsApp for $name.");
+    }
+  }
+
+  void _showContactError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message), behavior: SnackBarBehavior.floating),
+    );
+  }
+
   String formatDate(Timestamp? timestamp) {
     if (timestamp == null) return "";
 
@@ -527,63 +554,97 @@ class _MembersListState extends State<_MembersList> {
                         ////////////////////////////////////////////////////////////
                         /// RIGHT SIDE (CLASS + PENDING)
                         ////////////////////////////////////////////////////////////
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            if (userClass.toString().isNotEmpty)
-                              _Badge(
-                                label: "Class $userClass",
-                                color: Colors.orange,
-                              ),
-
-                            if (widget.roleFilter == "student" &&
-                                userClass.toString().isNotEmpty)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 6),
-                                child: _Badge(
-                                  label: AcademicCatalog.batchLabel(userBatch),
-                                  color:
-                                      userBatch ==
-                                          AcademicCatalog.homeTuitionBatch
-                                      ? Colors.deepPurple
-                                      : Colors.blueGrey,
+                        SizedBox(
+                          width: 118,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              if (userClass.toString().isNotEmpty)
+                                _Badge(
+                                  label: "Class $userClass",
+                                  color: Colors.orange,
                                 ),
-                              ),
 
-                            if (widget.isPending)
-                              const Padding(
-                                padding: EdgeInsets.only(top: 6),
-                                child: _Badge(
-                                  label: "Pending",
-                                  color: Colors.red,
+                              if (widget.roleFilter == "student" &&
+                                  userClass.toString().isNotEmpty &&
+                                  userBatch == AcademicCatalog.homeTuitionBatch)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: _Badge(
+                                    label: AcademicCatalog.batchLabel(
+                                      userBatch,
+                                    ),
+                                    color:
+                                        userBatch ==
+                                            AcademicCatalog.homeTuitionBatch
+                                        ? Colors.deepPurple
+                                        : Colors.blueGrey,
+                                  ),
                                 ),
-                              ),
 
-                            if ((widget.roleFilter == "student" ||
-                                    widget.roleFilter == "teacher") &&
-                                !widget.isPending &&
-                                !widget.isJunk)
-                              IconButton(
-                                tooltip: "Move to Junk",
-                                onPressed: () =>
-                                    _sendMemberToJunk(context, docs[index]),
-                                icon: const Icon(
-                                  Icons.person_remove_alt_1,
-                                  color: Colors.red,
+                              if (widget.isPending)
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 6),
+                                  child: _Badge(
+                                    label: "Pending",
+                                    color: Colors.red,
+                                  ),
                                 ),
-                              ),
 
-                            if (widget.isPending || widget.isJunk)
-                              IconButton(
-                                tooltip: "Delete permanently",
-                                onPressed: () =>
-                                    _deletePermanently(context, docs[index]),
-                                icon: const Icon(
-                                  Icons.delete_forever,
-                                  color: Colors.red,
+                              if (mobile.toString().trim().isNotEmpty) ...[
+                                const SizedBox(height: 12),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    _MemberContactButton(
+                                      icon: Icons.call_rounded,
+                                      tooltip: "Call $name",
+                                      color: const Color(0xFF2563EB),
+                                      onPressed: () => _callMember(
+                                        mobile.toString(),
+                                        name.toString(),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    _MemberContactButton(
+                                      icon: Icons.chat_bubble_rounded,
+                                      tooltip: "WhatsApp $name",
+                                      color: const Color(0xFF059669),
+                                      onPressed: () => _whatsAppMember(
+                                        mobile.toString(),
+                                        name.toString(),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                              ),
-                          ],
+                              ],
+
+                              if ((widget.roleFilter == "student" ||
+                                      widget.roleFilter == "teacher") &&
+                                  !widget.isPending &&
+                                  !widget.isJunk)
+                                IconButton(
+                                  tooltip: "Move to Junk",
+                                  onPressed: () =>
+                                      _sendMemberToJunk(context, docs[index]),
+                                  icon: const Icon(
+                                    Icons.person_remove_alt_1,
+                                    color: Colors.red,
+                                  ),
+                                ),
+
+                              if (widget.isPending || widget.isJunk)
+                                IconButton(
+                                  tooltip: "Delete permanently",
+                                  onPressed: () =>
+                                      _deletePermanently(context, docs[index]),
+                                  icon: const Icon(
+                                    Icons.delete_forever,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -785,6 +846,43 @@ class _Badge extends StatelessWidget {
           fontSize: 11,
           fontWeight: FontWeight.w600,
           color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _MemberContactButton extends StatelessWidget {
+  const _MemberContactButton({
+    required this.icon,
+    required this.tooltip,
+    required this.color,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final Color color;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: SizedBox.square(
+        dimension: 42,
+        child: OutlinedButton(
+          onPressed: onPressed,
+          style: OutlinedButton.styleFrom(
+            foregroundColor: color,
+            side: BorderSide(color: color.withValues(alpha: 0.4)),
+            padding: EdgeInsets.zero,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(13),
+            ),
+            visualDensity: VisualDensity.compact,
+          ),
+          child: Icon(icon, size: 20),
         ),
       ),
     );

@@ -55,7 +55,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           mobile == ownerMobile &&
           password == ownerPassword) {
         if (!mounted) return;
-        Navigator.pushReplacementNamed(context, "/teacher");
+        Navigator.pushReplacementNamed(
+          context,
+          "/teacher",
+          arguments: const {"name": "Rahul Tripathi"},
+        );
         return;
       }
 
@@ -105,7 +109,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       if (!mounted) return;
 
       if (userType == "teacher" || userType == "admin") {
-        Navigator.pushReplacementNamed(context, "/teacher");
+        Navigator.pushReplacementNamed(context, "/teacher", arguments: data);
       } else {
         Navigator.pushReplacementNamed(
           context,

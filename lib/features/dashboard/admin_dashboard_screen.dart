@@ -180,19 +180,6 @@ class _AdminTopBar extends StatelessWidget {
                 icon: const Icon(Icons.refresh_rounded),
               ),
             ),
-            Tooltip(
-              message: 'Notifications',
-              child: IconButton(
-                onPressed: () => _showSnack(
-                  context,
-                  'Notifications are not configured yet.',
-                ),
-                icon: Icon(
-                  Icons.notifications_none_rounded,
-                  color: branding.primaryColor,
-                ),
-              ),
-            ),
             _AdminProfileMenu(branding: branding, compact: compact),
           ],
         ),
@@ -1631,9 +1618,9 @@ const _quickActions = [
     route: '/fees',
   ),
   _AdminNavigationItem(
-    label: 'Create Update',
-    icon: Icons.campaign_rounded,
-    route: '/updates',
+    label: 'Performance',
+    icon: Icons.analytics_rounded,
+    route: '/performance',
   ),
   _AdminNavigationItem(
     label: 'Progress Report',
@@ -1799,8 +1786,4 @@ double _pageSidePadding(BuildContext context) {
 String _money(num value) {
   final formatted = NumberFormat.decimalPattern('en_IN').format(value.round());
   return 'Rs $formatted';
-}
-
-void _showSnack(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }

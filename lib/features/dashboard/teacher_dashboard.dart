@@ -17,6 +17,9 @@ class TeacherDashboard extends ConsumerWidget {
     final branding = WhiteLabelConfig.current;
     final userType = ref.watch(userTypeProvider);
     if (userType == 'admin') return const AdminDashboardScreen();
+    final userData =
+        ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
+    final teacherName = userData?['name']?.toString().trim();
 
     final actions = _teacherDashboardActions(userType);
 
@@ -38,7 +41,11 @@ class TeacherDashboard extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _WelcomePanel(branding: branding, userType: userType),
+                        _WelcomePanel(
+                          branding: branding,
+                          userType: userType,
+                          teacherName: teacherName,
+                        ),
                         const SizedBox(height: 18),
                         _MetricsGrid(branding: branding),
                         const SizedBox(height: 24),
@@ -312,10 +319,15 @@ class _ProfileChip extends StatelessWidget {
 }
 
 class _WelcomePanel extends StatelessWidget {
-  const _WelcomePanel({required this.branding, required this.userType});
+  const _WelcomePanel({
+    required this.branding,
+    required this.userType,
+    required this.teacherName,
+  });
 
   final AppBranding branding;
   final String userType;
+  final String? teacherName;
 
   @override
   Widget build(BuildContext context) {
@@ -326,6 +338,9 @@ class _WelcomePanel extends StatelessWidget {
       _ => 'Good Evening',
     };
     final date = DateFormat('EEEE, d MMMM').format(now);
+    final displayName = teacherName?.isNotEmpty == true
+        ? teacherName!
+        : _roleLabel(userType);
 
     return Container(
       width: double.infinity,
@@ -354,7 +369,7 @@ class _WelcomePanel extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$greeting, ${_roleLabel(userType)}',
+                  '$greeting, $displayName',
                   style: TextStyle(
                     color: branding.textColor,
                     fontSize: 26,

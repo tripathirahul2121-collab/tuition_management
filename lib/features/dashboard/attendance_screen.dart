@@ -1135,19 +1135,52 @@ class _AbsentContactActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasContact = contactNumber.trim().isNotEmpty;
 
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
+    return Row(
       children: [
-        OutlinedButton.icon(
-          onPressed: hasContact ? onCall : null,
-          icon: const Icon(Icons.call, size: 18),
-          label: const Text("Call"),
+        Expanded(
+          child: SizedBox(
+            height: 38,
+            child: OutlinedButton.icon(
+              onPressed: hasContact ? onCall : null,
+              icon: const Icon(Icons.call_rounded, size: 16),
+              label: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text("Call"),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF2563EB),
+                side: BorderSide(
+                  color: const Color(0xFF2563EB).withValues(alpha: 0.35),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                visualDensity: VisualDensity.compact,
+                textStyle: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
         ),
-        OutlinedButton.icon(
-          onPressed: hasContact ? onWhatsApp : null,
-          icon: const Icon(Icons.chat, size: 18),
-          label: const Text("WhatsApp"),
+        const SizedBox(width: 8),
+        Expanded(
+          child: SizedBox(
+            height: 38,
+            child: OutlinedButton.icon(
+              onPressed: hasContact ? onWhatsApp : null,
+              icon: const Icon(Icons.chat_bubble_rounded, size: 16),
+              label: const FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text("WhatsApp"),
+              ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF059669),
+                side: BorderSide(
+                  color: const Color(0xFF059669).withValues(alpha: 0.35),
+                ),
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                visualDensity: VisualDensity.compact,
+                textStyle: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+            ),
+          ),
         ),
       ],
     );
